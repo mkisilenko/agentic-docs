@@ -1,0 +1,631 @@
+# Tools & Automation
+
+Maintaining LLM-friendly content and codebases at scale requires automation. This section covers tools and processes that help ensure consistency, quality, and structure across your projects.
+
+## Documentation Tools
+
+### Static Site Generators
+
+Choose tools that support structured content:
+
+**Nextra (React/Next.js)**
+```javascript
+// next.config.js
+const withNextra = require('nextra')({
+  theme: 'nextra-theme-docs',
+  themeConfig: './theme.config.tsx',
+})
+
+module.exports = withNextra({
+  // Next.js config
+})
+```
+
+**VitePress (Vue)**
+```javascript
+// .vitepress/config.js
+export default {
+  title: 'My Documentation',
+  description: 'LLM-friendly documentation',
+  themeConfig: {
+    nav: [
+      { text: 'Guide', link: '/guide/' },
+      { text: 'API', link: '/api/' }
+    ],
+    sidebar: {
+      '/guide/': [
+        { text: 'Getting Started', link: '/guide/getting-started' },
+        { text: 'Configuration', link: '/guide/configuration' }
+      ]
+    }
+  }
+}
+```
+
+**GitBook**
+```yaml
+# .gitbook.yaml
+root: ./docs
+structure:
+  readme: README.md
+  summary: SUMMARY.md
+```
+
+### Documentation Linting
+
+**markdownlint** - Enforce consistent Markdown formatting:
+
+```json
+// .markdownlint.json
+{
+  "MD013": { "line_length": 100 },
+  "MD024": { "allow_different_nesting": true },
+  "MD033": { "allowed_elements": ["details", "summary"] }
+}
+```
+
+**alex** - Check for inclusive language:
+
+```json
+// package.json
+{
+  "scripts": {
+    "lint:docs": "markdownlint docs/**/*.md",
+    "lint:language": "alex docs/**/*.md"
+  }
+}
+```
+
+### Content Validation
+
+**JSON Schema** for structured content:
+
+```json
+// schemas/api-endpoint.json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "method": { "enum": ["GET", "POST", "PUT", "DELETE"] },
+    "path": { "type": "string", "pattern": "^/" },
+    "description": { "type": "string", "minLength": 10 },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "type": { "type": "string" },
+          "required": { "type": "boolean" },
+          "description": { "type": "string" }
+        },
+        "required": ["name", "type", "description"]
+      }
+    }
+  },
+  "required": ["method", "path", "description"]
+}
+```
+
+## Code Quality Tools
+
+### Linting and Formatting
+
+**ESLint** with custom rules for documentation:
+
+```javascript
+// .eslintrc.js
+module.exports = {
+  extends: ['eslint:recommended'],
+  rules: {
+    // Require JSDoc comments for functions
+    'require-jsdoc': ['error', {
+      require: {
+        FunctionDeclaration: true,
+        MethodDefinition: true,
+        ClassDeclaration: true
+      }
+    }],
+    // Enforce consistent naming
+    'camelcase': ['error', { properties: 'always' }],
+    // Require descriptive variable names
+    'id-length': ['error', { min: 3, exceptions: ['i', 'j', 'id'] }]
+  }
+};
+```
+
+**Prettier** for consistent formatting:
+
+```json
+// .prettierrc
+{
+  "semi": true,
+  "trailingComma": "es5",
+  "singleQuote": true,
+  "printWidth": 80,
+  "tabWidth": 2
+}
+```
+
+### Documentation Generation
+
+**JSDoc** for JavaScript/TypeScript:
+
+```javascript
+/**
+ * @fileoverview User authentication utilities
+ * @module auth/utils
+ */
+
+/**
+ * Validates user credentials and returns authentication result
+ * @async
+ * @function authenticateUser
+ * @param {string} email - User's email address
+ * @param {string} password - Plain text password
+ * @returns {Promise<AuthResult>} Authentication result
+ * @throws {ValidationError} When input validation fails
+ * @example
+ * const result = await authenticateUser('user@example.com', 'password');
+ * if (result.success) {
+ *   console.log('User authenticated:', result.user);
+ * }
+ */
+async function authenticateUser(email, password) {
+  // Implementation
+}
+```
+
+**TypeDoc** for TypeScript projects:
+
+```typescript
+/**
+ * Configuration options for the authentication service
+ * @public
+ */
+export interface AuthConfig {
+  /** JWT secret key for token signing */
+  jwtSecret: string;
+  /** Token expiration time (e.g., '24h', '7d') */
+  tokenExpiry: string;
+  /** Maximum number of login attempts before lockout */
+  maxAttempts: number;
+}
+
+/**
+ * Authentication service for handling user login/logout
+ * @public
+ */
+export class AuthService {
+  /**
+   * Creates a new AuthService instance
+   * @param config - Authentication configuration
+   */
+  constructor(private config: AuthConfig) {}
+}
+```
+
+### API Documentation
+
+**OpenAPI/Swagger** for REST APIs:
+
+```yaml
+# openapi.yaml
+openapi: 3.0.0
+info:
+  title: User Management API
+  description: API for managing user accounts and authentication
+  version: 1.0.0
+
+paths:
+  /users:
+    post:
+      summary: Create a new user
+      description: |
+        Creates a new user account with the provided information.
+        Email addresses must be unique across the system.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+            example:
+              email: "user@example.com"
+              password: "securepassword123"
+              name: "John Doe"
+      responses:
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+
+components:
+  schemas:
+    CreateUserRequest:
+      type: object
+      required:
+        - email
+        - password
+        - name
+      properties:
+        email:
+          type: string
+          format: email
+          description: User's email address
+        password:
+          type: string
+          minLength: 8
+          description: User's password (minimum 8 characters)
+        name:
+          type: string
+          description: User's full name
+```
+
+## Automation Workflows
+
+### GitHub Actions
+
+Automate documentation and code quality checks:
+
+```yaml
+# .github/workflows/docs.yml
+name: Documentation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Lint Markdown
+        run: npm run lint:docs
+        
+      - name: Check inclusive language
+        run: npm run lint:language
+        
+      - name: Validate API schemas
+        run: npm run validate:schemas
+
+  build-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Build documentation
+        run: npm run build:docs
+        
+      - name: Deploy to GitHub Pages
+        if: github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+```
+
+### Pre-commit Hooks
+
+Ensure quality before commits:
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.4.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.37.0
+    hooks:
+      - id: markdownlint
+        args: ['--config', '.markdownlint.json']
+        
+  - repo: local
+    hooks:
+      - id: jsdoc-check
+        name: Check JSDoc comments
+        entry: npm run lint:jsdoc
+        language: system
+        files: \.(js|ts)$
+```
+
+## Content Management
+
+### Structured Content
+
+**Contentlayer** for type-safe content:
+
+```javascript
+// contentlayer.config.js
+import { defineDocumentType, makeSource } from 'contentlayer/source-files'
+
+const Doc = defineDocumentType(() => ({
+  name: 'Doc',
+  filePathPattern: `**/*.mdx`,
+  contentType: 'mdx',
+  fields: {
+    title: { type: 'string', required: true },
+    description: { type: 'string', required: true },
+    category: { type: 'string', required: true },
+    tags: { type: 'list', of: { type: 'string' } },
+    difficulty: { type: 'enum', options: ['beginner', 'intermediate', 'advanced'] },
+    estimatedTime: { type: 'string' },
+    prerequisites: { type: 'list', of: { type: 'string' } },
+    lastUpdated: { type: 'date', required: true }
+  },
+  computedFields: {
+    url: {
+      type: 'string',
+      resolve: (doc) => `/${doc._raw.flattenedPath}`
+    }
+  }
+}))
+
+export default makeSource({
+  contentDirPath: 'docs',
+  documentTypes: [Doc]
+})
+```
+
+### Content Validation Scripts
+
+Custom validation for content quality:
+
+```javascript
+// scripts/validate-content.js
+import fs from 'fs';
+import path from 'path';
+import matter from 'gray-matter';
+
+const REQUIRED_FRONTMATTER = ['title', 'description', 'category', 'lastUpdated'];
+const MIN_CONTENT_LENGTH = 500;
+
+function validateDocument(filePath) {
+  const content = fs.readFileSync(filePath, 'utf8');
+  const { data: frontmatter, content: body } = matter(content);
+  const errors = [];
+
+  // Check required frontmatter
+  REQUIRED_FRONTMATTER.forEach(field => {
+    if (!frontmatter[field]) {
+      errors.push(`Missing required frontmatter field: ${field}`);
+    }
+  });
+
+  // Check content length
+  if (body.length < MIN_CONTENT_LENGTH) {
+    errors.push(`Content too short: ${body.length} characters (minimum: ${MIN_CONTENT_LENGTH})`);
+  }
+
+  // Check for proper heading structure
+  const headings = body.match(/^#+\s+.+$/gm) || [];
+  if (headings.length === 0) {
+    errors.push('No headings found in content');
+  }
+
+  // Check for code examples in technical content
+  if (frontmatter.category === 'technical' && !body.includes('```')) {
+    errors.push('Technical content should include code examples');
+  }
+
+  return errors;
+}
+
+// Validate all documentation files
+const docsDir = 'docs';
+const files = fs.readdirSync(docsDir, { recursive: true })
+  .filter(file => file.endsWith('.md') || file.endsWith('.mdx'));
+
+let totalErrors = 0;
+files.forEach(file => {
+  const filePath = path.join(docsDir, file);
+  const errors = validateDocument(filePath);
+  
+  if (errors.length > 0) {
+    console.error(`\n❌ ${file}:`);
+    errors.forEach(error => console.error(`  - ${error}`));
+    totalErrors += errors.length;
+  } else {
+    console.log(`✅ ${file}`);
+  }
+});
+
+if (totalErrors > 0) {
+  console.error(`\n❌ Found ${totalErrors} errors in documentation`);
+  process.exit(1);
+} else {
+  console.log('\n✅ All documentation files are valid');
+}
+```
+
+## Monitoring and Analytics
+
+### Documentation Analytics
+
+Track documentation usage and effectiveness:
+
+```javascript
+// analytics/docs-analytics.js
+import { Analytics } from '@vercel/analytics';
+
+// Track page views and user interactions
+export function trackDocumentationUsage() {
+  // Track which sections are most viewed
+  Analytics.track('docs_page_view', {
+    page: window.location.pathname,
+    section: document.querySelector('h1')?.textContent,
+    timestamp: new Date().toISOString()
+  });
+
+  // Track search queries
+  document.querySelector('#search-input')?.addEventListener('input', (e) => {
+    if (e.target.value.length > 2) {
+      Analytics.track('docs_search', {
+        query: e.target.value,
+        results_count: document.querySelectorAll('.search-result').length
+      });
+    }
+  });
+
+  // Track external link clicks
+  document.querySelectorAll('a[href^="http"]').forEach(link => {
+    link.addEventListener('click', () => {
+      Analytics.track('docs_external_link', {
+        url: link.href,
+        text: link.textContent
+      });
+    });
+  });
+}
+```
+
+### Quality Metrics
+
+Monitor content quality over time:
+
+```javascript
+// scripts/quality-metrics.js
+import fs from 'fs';
+import matter from 'gray-matter';
+
+function calculateQualityScore(filePath) {
+  const content = fs.readFileSync(filePath, 'utf8');
+  const { data: frontmatter, content: body } = matter(content);
+  
+  let score = 0;
+  const metrics = {};
+
+  // Frontmatter completeness (0-30 points)
+  const requiredFields = ['title', 'description', 'category', 'tags', 'lastUpdated'];
+  const presentFields = requiredFields.filter(field => frontmatter[field]);
+  metrics.frontmatterScore = (presentFields.length / requiredFields.length) * 30;
+  score += metrics.frontmatterScore;
+
+  // Content structure (0-25 points)
+  const headings = body.match(/^#+\s+.+$/gm) || [];
+  metrics.structureScore = Math.min(headings.length * 5, 25);
+  score += metrics.structureScore;
+
+  // Code examples (0-20 points)
+  const codeBlocks = body.match(/```[\s\S]*?```/g) || [];
+  metrics.examplesScore = Math.min(codeBlocks.length * 10, 20);
+  score += metrics.examplesScore;
+
+  // Cross-references (0-15 points)
+  const links = body.match(/\[.*?\]\(.*?\)/g) || [];
+  metrics.linksScore = Math.min(links.length * 3, 15);
+  score += metrics.linksScore;
+
+  // Content length (0-10 points)
+  metrics.lengthScore = Math.min(body.length / 100, 10);
+  score += metrics.lengthScore;
+
+  return { score: Math.round(score), metrics };
+}
+
+// Generate quality report
+const files = fs.readdirSync('docs', { recursive: true })
+  .filter(file => file.endsWith('.md') || file.endsWith('.mdx'));
+
+const report = files.map(file => {
+  const { score, metrics } = calculateQualityScore(`docs/${file}`);
+  return { file, score, metrics };
+});
+
+// Sort by score and display results
+report.sort((a, b) => b.score - a.score);
+console.log('Documentation Quality Report\n');
+report.forEach(({ file, score, metrics }) => {
+  console.log(`${file}: ${score}/100`);
+  if (score < 70) {
+    console.log('  Suggestions:');
+    if (metrics.frontmatterScore < 20) console.log('  - Add missing frontmatter fields');
+    if (metrics.structureScore < 15) console.log('  - Improve heading structure');
+    if (metrics.examplesScore < 10) console.log('  - Add more code examples');
+    if (metrics.linksScore < 10) console.log('  - Add more cross-references');
+  }
+  console.log('');
+});
+```
+
+## Integration Examples
+
+### CI/CD Pipeline
+
+Complete pipeline for documentation quality:
+
+```yaml
+# .github/workflows/quality.yml
+name: Content Quality
+
+on: [push, pull_request]
+
+jobs:
+  quality-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Lint code
+        run: npm run lint
+        
+      - name: Check code formatting
+        run: npm run format:check
+        
+      - name: Validate documentation
+        run: npm run validate:docs
+        
+      - name: Generate quality report
+        run: npm run quality:report
+        
+      - name: Check for broken links
+        run: npm run check:links
+        
+      - name: Build documentation
+        run: npm run build:docs
+        
+      - name: Run accessibility tests
+        run: npm run test:a11y
+```
+
+## Next Steps
+
+- [Best Practices](/best-practices) - See these tools in action
+- [Examples & Templates](/examples) - Ready-to-use configurations
+- [Advanced Topics](/advanced) - Optimization and scaling strategies

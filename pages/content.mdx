@@ -1,0 +1,468 @@
+# Making Content LLM-Friendly
+
+Well-structured content helps LLMs understand context, extract relevant information, and provide better assistance. This section focuses on creating documentation, guides, and other written content that works effectively with AI systems.
+
+## Content Structure
+
+### Hierarchical Organization
+
+Use clear heading hierarchies to create logical information flow:
+
+```markdown
+# Main Topic (H1)
+## Major Section (H2)
+### Subsection (H3)
+#### Specific Detail (H4)
+
+# User Authentication
+## Overview
+## Implementation
+### Backend Setup
+#### Database Configuration
+#### API Endpoints
+### Frontend Integration
+#### Login Component
+#### Session Management
+## Troubleshooting
+```
+
+### Consistent Formatting
+
+Establish and maintain consistent formatting patterns:
+
+**Lists:**
+```markdown
+## Prerequisites
+- Node.js 18 or higher
+- PostgreSQL 12+
+- Redis for session storage
+
+## Installation Steps
+1. Clone the repository
+2. Install dependencies
+3. Configure environment variables
+4. Run database migrations
+```
+
+**Code Examples:**
+```markdown
+## Configuration
+
+Create a `.env` file:
+```env
+DATABASE_URL=postgresql://user:pass@localhost:5432/mydb
+REDIS_URL=redis://localhost:6379
+JWT_SECRET=your-secret-key
+```
+
+Then initialize the application:
+```javascript
+import { createApp } from './app.js';
+import config from './config.js';
+
+const app = createApp(config);
+app.listen(3000);
+```
+```
+
+## Information Architecture
+
+### Front-Loading Important Information
+
+Place the most important information at the beginning:
+
+```markdown
+# API Authentication
+
+**Quick Start:** Add `Authorization: Bearer <token>` header to all requests.
+
+## Overview
+This API uses JWT tokens for authentication. Tokens expire after 24 hours and must be refreshed using the refresh endpoint.
+
+## Getting a Token
+Send a POST request to `/auth/login` with your credentials...
+```
+
+### Context and Prerequisites
+
+Always provide necessary context and prerequisites:
+
+```markdown
+# Setting Up Development Environment
+
+## Prerequisites
+Before starting, ensure you have:
+- Node.js 18+ installed
+- Docker and Docker Compose
+- Git configured with your credentials
+- Access to the project repository
+
+## What You'll Build
+By the end of this guide, you'll have:
+- A fully functional development environment
+- All services running locally
+- Test data populated
+- Development tools configured
+```
+
+### Cross-References and Linking
+
+Create clear connections between related content:
+
+```markdown
+# User Management
+
+## Creating Users
+See also: [Authentication](/auth), [Permissions](/permissions), [API Reference](/api/users)
+
+To create a new user, you'll need to understand our authentication system and permission model...
+
+## Related Topics
+- [User Roles and Permissions](/permissions) - How to assign roles
+- [Email Verification](/email) - Setting up email workflows  
+- [API Documentation](/api/users) - Complete endpoint reference
+```
+
+## Writing Style
+
+### Clear, Scannable Content
+
+Write content that's easy to scan and understand:
+
+**Good:**
+```markdown
+## Database Migration
+
+**Purpose:** Updates user table to include email verification status
+
+**Changes:**
+- Adds `email_verified` boolean column (default: false)
+- Adds `verification_token` varchar column
+- Creates index on `verification_token`
+
+**Rollback:** Use migration `20240115_002_rollback_email_verification`
+```
+
+**Avoid:**
+```markdown
+## Migration
+This migration does some stuff with the user table for email verification.
+```
+
+### Active Voice and Direct Language
+
+Use active voice and direct instructions:
+
+```markdown
+# Deployment Guide
+
+## Deploy to Production
+
+1. **Build the application**
+   ```bash
+   npm run build
+   ```
+
+2. **Run tests**
+   ```bash
+   npm test
+   ```
+
+3. **Deploy to server**
+   ```bash
+   npm run deploy:production
+   ```
+
+## Verify Deployment
+
+Check these endpoints to confirm successful deployment:
+- Health check: `GET /health`
+- API status: `GET /api/status`
+```
+
+### Consistent Terminology
+
+Maintain a glossary and use terms consistently:
+
+```markdown
+# Glossary
+
+**User:** A person with an account in the system
+**Admin:** A user with administrative privileges  
+**Session:** An authenticated user's active connection
+**Token:** A JWT used for API authentication
+**Workspace:** A collaborative environment for teams
+
+# Throughout your documentation, always use these exact terms
+```
+
+## Documentation Types
+
+### API Documentation
+
+Structure API docs consistently:
+
+```markdown
+## POST /api/users
+
+Creates a new user account.
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `email` | string | Yes | User's email address |
+| `password` | string | Yes | Password (min 8 characters) |
+| `name` | string | Yes | User's full name |
+| `role` | string | No | User role (default: 'user') |
+
+### Request Example
+
+```json
+{
+  "email": "user@example.com",
+  "password": "securepassword123",
+  "name": "John Doe",
+  "role": "user"
+}
+```
+
+### Response
+
+**Success (201 Created):**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "user_123",
+    "email": "user@example.com",
+    "name": "John Doe",
+    "role": "user",
+    "created_at": "2024-01-15T10:30:00Z"
+  }
+}
+```
+
+**Error (400 Bad Request):**
+```json
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Invalid email format",
+    "field": "email"
+  }
+}
+```
+
+### Errors
+
+| Status | Code | Description |
+|--------|------|-------------|
+| 400 | `VALIDATION_ERROR` | Invalid input data |
+| 409 | `EMAIL_EXISTS` | Email already registered |
+| 500 | `INTERNAL_ERROR` | Server error |
+```
+
+### How-To Guides
+
+Structure guides with clear steps and outcomes:
+
+```markdown
+# How to Set Up Email Notifications
+
+## What You'll Accomplish
+- Configure email service provider
+- Set up email templates
+- Test email delivery
+- Monitor email metrics
+
+## Prerequisites
+- SMTP credentials or email service API key
+- Access to application configuration
+- Test email addresses
+
+## Step-by-Step Instructions
+
+### 1. Configure Email Service
+
+Add your email service credentials to the environment:
+
+```env
+EMAIL_PROVIDER=sendgrid
+SENDGRID_API_KEY=your_api_key_here
+FROM_EMAIL=noreply@yourapp.com
+```
+
+### 2. Set Up Templates
+
+Create email templates in `src/templates/`:
+
+```html
+<!-- welcome-email.html -->
+<h1>Welcome to {{app_name}}</h1>
+<p>Hi {{user_name}},</p>
+<p>Thanks for joining us!</p>
+```
+
+### 3. Test Configuration
+
+Run the email test command:
+
+```bash
+npm run test:email user@example.com
+```
+
+You should see: `✓ Email sent successfully`
+
+## Troubleshooting
+
+**Problem:** Email not sending
+**Solution:** Check your API key and FROM_EMAIL configuration
+
+**Problem:** Emails going to spam
+**Solution:** Set up SPF and DKIM records in your DNS
+```
+
+### Reference Documentation
+
+Create comprehensive reference materials:
+
+```markdown
+# Configuration Reference
+
+## Environment Variables
+
+### Database Configuration
+
+| Variable | Type | Default | Description |
+|----------|------|---------|-------------|
+| `DATABASE_URL` | string | Required | PostgreSQL connection string |
+| `DB_POOL_SIZE` | number | 10 | Maximum database connections |
+| `DB_TIMEOUT` | number | 30000 | Query timeout in milliseconds |
+
+### Authentication Settings
+
+| Variable | Type | Default | Description |
+|----------|------|---------|-------------|
+| `JWT_SECRET` | string | Required | Secret key for JWT signing |
+| `JWT_EXPIRY` | string | '24h' | Token expiration time |
+| `REFRESH_TOKEN_EXPIRY` | string | '7d' | Refresh token expiration |
+
+## Configuration Examples
+
+### Development
+```env
+DATABASE_URL=postgresql://dev:dev@localhost:5432/myapp_dev
+JWT_SECRET=dev-secret-key
+LOG_LEVEL=debug
+```
+
+### Production
+```env
+DATABASE_URL=postgresql://user:pass@prod-db:5432/myapp
+JWT_SECRET=complex-production-secret
+LOG_LEVEL=info
+ENABLE_METRICS=true
+```
+```
+
+## Content Organization
+
+### Logical Grouping
+
+Group related content together:
+
+```
+docs/
+├── getting-started/
+│   ├── installation.md
+│   ├── quick-start.md
+│   └── configuration.md
+├── guides/
+│   ├── authentication.md
+│   ├── deployment.md
+│   └── troubleshooting.md
+├── api/
+│   ├── users.md
+│   ├── authentication.md
+│   └── webhooks.md
+└── reference/
+    ├── configuration.md
+    ├── cli-commands.md
+    └── error-codes.md
+```
+
+### Navigation and Discovery
+
+Make content easy to find:
+
+```markdown
+# Documentation Home
+
+## Quick Links
+- [🚀 Quick Start](/getting-started/quick-start) - Get up and running in 5 minutes
+- [🔐 Authentication](/guides/authentication) - Set up user authentication
+- [📡 API Reference](/api) - Complete API documentation
+- [🛠️ Configuration](/reference/configuration) - All configuration options
+
+## Popular Guides
+- [Setting Up Development Environment](/guides/development-setup)
+- [Deploying to Production](/guides/deployment)
+- [Troubleshooting Common Issues](/guides/troubleshooting)
+
+## By Topic
+- **Authentication:** [Setup](/auth/setup), [API](/api/auth), [Troubleshooting](/auth/troubleshooting)
+- **Database:** [Configuration](/db/config), [Migrations](/db/migrations), [Backup](/db/backup)
+- **Deployment:** [Docker](/deploy/docker), [AWS](/deploy/aws), [Monitoring](/deploy/monitoring)
+```
+
+## Metadata and Tagging
+
+### Frontmatter
+
+Use frontmatter for metadata:
+
+```markdown
+---
+title: "User Authentication Guide"
+description: "Complete guide to implementing user authentication"
+category: "Authentication"
+tags: ["auth", "security", "users", "jwt"]
+difficulty: "intermediate"
+estimated_time: "30 minutes"
+prerequisites: ["basic-setup", "database-configuration"]
+last_updated: "2024-01-15"
+author: "Security Team"
+---
+
+# User Authentication Guide
+
+This guide covers implementing secure user authentication...
+```
+
+### Content Relationships
+
+Document relationships between content:
+
+```markdown
+---
+title: "API Rate Limiting"
+related_topics:
+  - "authentication"
+  - "api-design"
+  - "performance"
+depends_on:
+  - "basic-api-setup"
+  - "redis-configuration"
+see_also:
+  - "/guides/caching"
+  - "/api/rate-limits"
+---
+```
+
+## Next Steps
+
+- [Tools & Automation](/tools) - Automate content quality and consistency
+- [Best Practices](/best-practices) - See examples of excellent documentation
+- [Examples & Templates](/examples) - Ready-to-use templates and patterns

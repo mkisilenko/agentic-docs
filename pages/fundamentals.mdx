@@ -1,0 +1,203 @@
+# Fundamentals
+
+Understanding the core principles of LLM-friendly content is essential for creating resources that work effectively with AI systems. This section covers the foundational concepts that apply across all types of content and codebases.
+
+## Core Principles
+
+### 1. Clarity and Explicitness
+
+LLMs work best with clear, unambiguous information. Avoid implicit assumptions and make relationships explicit.
+
+**Good:**
+```markdown
+## User Authentication
+This module handles user login, logout, and session management.
+Dependencies: database.js, crypto.js
+```
+
+**Avoid:**
+```markdown
+## Auth stuff
+Handles users
+```
+
+### 2. Consistent Structure
+
+Use consistent patterns throughout your content. This helps LLMs understand and predict the structure of information.
+
+**Key Elements:**
+- Consistent heading hierarchy
+- Standardized naming conventions
+- Uniform formatting patterns
+- Predictable organization schemes
+
+### 3. Hierarchical Organization
+
+Organize information in clear hierarchies that reflect logical relationships.
+
+```
+Project/
+├── Core Concepts/
+│   ├── Authentication
+│   ├── Data Models
+│   └── API Design
+├── Implementation/
+│   ├── Backend Services
+│   ├── Frontend Components
+│   └── Database Schema
+└── Operations/
+    ├── Deployment
+    ├── Monitoring
+    └── Troubleshooting
+```
+
+### 4. Rich Context
+
+Provide sufficient context for understanding without overwhelming detail.
+
+**Include:**
+- Purpose and goals
+- Dependencies and relationships
+- Usage examples
+- Common patterns
+- Error conditions
+
+### 5. Semantic Markup
+
+Use meaningful markup that conveys structure and intent.
+
+```markdown
+## API Endpoints
+
+### Authentication
+- `POST /auth/login` - User login
+- `POST /auth/logout` - User logout
+- `GET /auth/status` - Check authentication status
+
+### User Management
+- `GET /users` - List all users
+- `POST /users` - Create new user
+- `PUT /users/:id` - Update user
+- `DELETE /users/:id` - Delete user
+```
+
+## Information Architecture
+
+### Layered Information
+
+Structure information in layers from general to specific:
+
+1. **Overview** - High-level purpose and context
+2. **Core Concepts** - Key ideas and terminology
+3. **Implementation** - Specific details and examples
+4. **Reference** - Complete specifications and APIs
+
+### Cross-References
+
+Create clear connections between related information:
+
+```markdown
+## Database Models
+
+### User Model
+See also: [Authentication](/auth), [API Reference](/api/users)
+
+The User model represents...
+```
+
+### Metadata and Tags
+
+Include relevant metadata to help with categorization and discovery:
+
+```markdown
+---
+title: "User Authentication"
+category: "Security"
+tags: ["auth", "security", "users"]
+dependencies: ["database", "crypto"]
+last_updated: "2024-01-15"
+---
+```
+
+## Language and Style
+
+### Clear, Direct Language
+
+- Use active voice when possible
+- Choose specific, descriptive terms
+- Avoid jargon without explanation
+- Define acronyms and technical terms
+
+### Consistent Terminology
+
+Maintain a glossary of terms and use them consistently throughout your documentation.
+
+### Examples and Illustrations
+
+Include concrete examples that demonstrate concepts:
+
+```javascript
+// Good: Clear example with context
+function authenticateUser(credentials) {
+  // Validate user credentials against database
+  const user = database.findUser(credentials.username);
+  if (user && crypto.verifyPassword(credentials.password, user.hashedPassword)) {
+    return generateSessionToken(user);
+  }
+  throw new AuthenticationError('Invalid credentials');
+}
+```
+
+## Common Patterns
+
+### Documentation Templates
+
+Create templates for common documentation types:
+
+**API Endpoint Template:**
+```markdown
+## [HTTP Method] [Endpoint]
+
+**Purpose:** Brief description
+
+**Parameters:**
+- `param1` (type) - Description
+- `param2` (type, optional) - Description
+
+**Response:**
+```json
+{
+  "example": "response"
+}
+```
+
+**Errors:**
+- `400` - Bad Request: Invalid parameters
+- `401` - Unauthorized: Authentication required
+```
+
+### Code Organization Patterns
+
+**File Headers:**
+```javascript
+/**
+ * User Authentication Module
+ * 
+ * Handles user login, logout, and session management.
+ * 
+ * Dependencies:
+ * - database.js: User data persistence
+ * - crypto.js: Password hashing and verification
+ * 
+ * @author Team Name
+ * @since 1.0.0
+ */
+```
+
+## Next Steps
+
+Now that you understand the fundamentals, explore specific applications:
+
+- [Making Codebases LLM-Friendly](/codebases) - Apply these principles to code organization
+- [Making Content LLM-Friendly](/content) - Focus on documentation and written content
+- [Tools & Automation](/tools) - Leverage tools to maintain these standards

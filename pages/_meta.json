@@ -1,0 +1,14 @@
+{
+  "index": "Introduction",
+  "fundamentals": "Fundamentals",
+  "codebases": "Making Codebases LLM-Friendly",
+  "content": "Making Content LLM-Friendly", 
+  "tools": "Tools & Automation",
+  "best-practices": "Best Practices",
+  "advanced": "Advanced Topics",
+  "examples": "Examples & Templates",
+  "about": {
+    "title": "About",
+    "type": "page"
+  }
+}

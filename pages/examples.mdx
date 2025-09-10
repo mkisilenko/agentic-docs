@@ -1,0 +1,1203 @@
+# Examples & Templates
+
+This section provides ready-to-use templates, real-world examples, and practical implementations of LLM-friendly patterns for various types of projects and content.
+
+## Documentation Templates
+
+### API Documentation Template
+
+Complete template for documenting REST APIs:
+
+```markdown
+---
+title: "[Service Name] API"
+description: "Complete API reference for [service description]"
+category: "API Reference"
+tags: ["api", "rest", "endpoints"]
+version: "1.0.0"
+last_updated: "2024-01-15"
+---
+
+# [Service Name] API
+
+## Overview
+Brief description of what this API does and its primary use cases.
+
+**Base URL:** `https://api.example.com/v1`
+**Authentication:** Bearer token required for all endpoints
+**Rate Limiting:** 100 requests per minute per API key
+
+## Quick Start
+
+```bash
+# Get an API token
+curl -X POST https://api.example.com/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "user@example.com", "password": "password"}'
+
+# Use the token
+curl -X GET https://api.example.com/v1/users \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+## Authentication
+
+### Get Access Token
+
+**Endpoint:** `POST /auth/login`
+
+**Request Body:**
+```json
+{
+  "email": "user@example.com",
+  "password": "your_password"
+}
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "expires_in": 86400,
+    "user": {
+      "id": "user_123",
+      "email": "user@example.com",
+      "name": "John Doe"
+    }
+  }
+}
+```
+
+## Endpoints
+
+### Users
+
+#### List Users
+**GET** `/users`
+
+**Description:** Retrieve a paginated list of users
+
+**Parameters:**
+| Parameter | Type | Required | Default | Description |
+|-----------|------|----------|---------|-------------|
+| `page` | integer | No | 1 | Page number |
+| `limit` | integer | No | 20 | Items per page (max 100) |
+| `role` | string | No | - | Filter by role |
+| `status` | string | No | - | Filter by status |
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": "user_123",
+      "email": "user@example.com",
+      "name": "John Doe",
+      "role": "user",
+      "status": "active",
+      "created_at": "2024-01-15T10:30:00Z"
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "page": 1,
+      "limit": 20,
+      "total": 150,
+      "total_pages": 8,
+      "has_next": true,
+      "has_prev": false
+    }
+  }
+}
+```
+
+**Errors:**
+| Status | Code | Description |
+|--------|------|-------------|
+| 400 | `INVALID_PARAMETERS` | Invalid query parameters |
+| 401 | `UNAUTHORIZED` | Missing or invalid token |
+| 403 | `FORBIDDEN` | Insufficient permissions |
+| 500 | `INTERNAL_ERROR` | Server error |
+
+#### Create User
+**POST** `/users`
+
+**Description:** Create a new user account
+
+**Request Body:**
+```json
+{
+  "email": "newuser@example.com",
+  "password": "securepassword123",
+  "name": "Jane Smith",
+  "role": "user"
+}
+```
+
+**Response (201 Created):**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "user_456",
+    "email": "newuser@example.com",
+    "name": "Jane Smith",
+    "role": "user",
+    "status": "active",
+    "created_at": "2024-01-15T11:00:00Z"
+  }
+}
+```
+
+## Error Handling
+
+All errors follow a consistent format:
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Human-readable error message",
+    "details": {
+      "field": "email",
+      "reason": "Email already exists"
+    },
+    "timestamp": "2024-01-15T11:00:00Z"
+  }
+}
+```
+
+## SDKs and Libraries
+
+- **JavaScript/Node.js:** `npm install @example/api-client`
+- **Python:** `pip install example-api-client`
+- **Go:** `go get github.com/example/api-client-go`
+
+## Changelog
+
+### v1.0.0 (2024-01-15)
+- Initial API release
+- User management endpoints
+- Authentication system
+```
+
+### README Template
+
+Comprehensive README template for projects:
+
+```markdown
+# [Project Name]
+
+Brief, compelling description of what this project does and why it matters.
+
+[![Build Status](https://github.com/username/project/workflows/CI/badge.svg)](https://github.com/username/project/actions)
+[![Coverage](https://codecov.io/gh/username/project/branch/main/graph/badge.svg)](https://codecov.io/gh/username/project)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+## Features
+
+- ✨ **Feature 1** - Brief description of key feature
+- 🚀 **Feature 2** - Another important capability
+- 🔒 **Feature 3** - Security or reliability feature
+- 📊 **Feature 4** - Performance or analytics feature
+
+## Quick Start
+
+```bash
+# Install dependencies
+npm install
+
+# Configure environment
+cp .env.example .env
+# Edit .env with your settings
+
+# Run database migrations
+npm run db:migrate
+
+# Start development server
+npm run dev
+```
+
+Visit http://localhost:3000 to see the application running.
+
+## Installation
+
+### Prerequisites
+
+- Node.js 18 or higher
+- PostgreSQL 12+
+- Redis (for caching and sessions)
+
+### Development Setup
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/username/project.git
+   cd project
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Set up environment variables**
+   ```bash
+   cp .env.example .env
+   ```
+   
+   Edit `.env` and configure:
+   ```env
+   DATABASE_URL=postgresql://user:pass@localhost:5432/project_dev
+   REDIS_URL=redis://localhost:6379
+   JWT_SECRET=your-secret-key-here
+   ```
+
+4. **Initialize database**
+   ```bash
+   npm run db:create
+   npm run db:migrate
+   npm run db:seed
+   ```
+
+5. **Start development server**
+   ```bash
+   npm run dev
+   ```
+
+## Usage
+
+### Basic Example
+
+```javascript
+import { ProjectClient } from '@project/client';
+
+const client = new ProjectClient({
+  apiKey: 'your-api-key',
+  baseUrl: 'https://api.project.com'
+});
+
+// Create a new resource
+const result = await client.resources.create({
+  name: 'My Resource',
+  type: 'example'
+});
+
+console.log('Created:', result.id);
+```
+
+### Advanced Configuration
+
+```javascript
+const client = new ProjectClient({
+  apiKey: process.env.PROJECT_API_KEY,
+  baseUrl: process.env.PROJECT_BASE_URL,
+  timeout: 30000,
+  retries: 3,
+  rateLimiting: {
+    maxRequests: 100,
+    perMinutes: 1
+  }
+});
+```
+
+## API Reference
+
+### Core Methods
+
+#### `client.resources.create(data)`
+Creates a new resource.
+
+**Parameters:**
+- `data` (Object): Resource data
+  - `name` (string): Resource name
+  - `type` (string): Resource type
+  - `metadata` (Object, optional): Additional metadata
+
+**Returns:** Promise&lt;Resource&gt;
+
+**Example:**
+```javascript
+const resource = await client.resources.create({
+  name: 'Example Resource',
+  type: 'document',
+  metadata: { category: 'important' }
+});
+```
+
+#### `client.resources.list(options)`
+Lists resources with optional filtering.
+
+**Parameters:**
+- `options` (Object, optional): Query options
+  - `page` (number): Page number (default: 1)
+  - `limit` (number): Items per page (default: 20)
+  - `type` (string): Filter by type
+  - `status` (string): Filter by status
+
+**Returns:** Promise&lt;ResourceList&gt;
+
+## Configuration
+
+### Environment Variables
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `DATABASE_URL` | Yes | - | PostgreSQL connection string |
+| `REDIS_URL` | Yes | - | Redis connection string |
+| `JWT_SECRET` | Yes | - | Secret for JWT token signing |
+| `PORT` | No | 3000 | Server port |
+| `NODE_ENV` | No | development | Environment (development/production) |
+| `LOG_LEVEL` | No | info | Logging level |
+
+### Configuration File
+
+Create `config/local.json` for local overrides:
+
+```json
+{
+  "database": {
+    "pool": {
+      "min": 2,
+      "max": 10
+    }
+  },
+  "features": {
+    "enableMetrics": true,
+    "enableDebugMode": false
+  }
+}
+```
+
+## Development
+
+### Project Structure
+
+```
+project/
+├── src/
+│   ├── controllers/     # HTTP request handlers
+│   ├── services/        # Business logic
+│   ├── models/          # Data models
+│   ├── utils/           # Utility functions
+│   └── config/          # Configuration
+├── tests/
+│   ├── unit/            # Unit tests
+│   ├── integration/     # Integration tests
+│   └── fixtures/        # Test data
+├── docs/                # Documentation
+├── scripts/             # Build and deployment scripts
+└── migrations/          # Database migrations
+```
+
+### Available Scripts
+
+- `npm run dev` - Start development server with hot reload
+- `npm run build` - Build for production
+- `npm run test` - Run test suite
+- `npm run test:watch` - Run tests in watch mode
+- `npm run lint` - Run ESLint
+- `npm run format` - Format code with Prettier
+- `npm run db:migrate` - Run database migrations
+- `npm run db:seed` - Seed database with test data
+
+### Testing
+
+```bash
+# Run all tests
+npm test
+
+# Run specific test file
+npm test -- tests/unit/services/user.test.js
+
+# Run tests with coverage
+npm run test:coverage
+
+# Run integration tests
+npm run test:integration
+```
+
+### Code Style
+
+This project uses ESLint and Prettier for code formatting:
+
+```bash
+# Check code style
+npm run lint
+
+# Fix auto-fixable issues
+npm run lint:fix
+
+# Format code
+npm run format
+```
+
+## Deployment
+
+### Production Build
+
+```bash
+# Build the application
+npm run build
+
+# Start production server
+npm start
+```
+
+### Docker
+
+```bash
+# Build Docker image
+docker build -t project:latest .
+
+# Run container
+docker run -p 3000:3000 --env-file .env project:latest
+```
+
+### Environment Setup
+
+1. Set up production database
+2. Configure environment variables
+3. Run migrations: `npm run db:migrate`
+4. Start application: `npm start`
+
+## Contributing
+
+We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+
+### Development Workflow
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/amazing-feature`
+3. Make your changes
+4. Add tests for new functionality
+5. Ensure all tests pass: `npm test`
+6. Commit your changes: `git commit -m 'Add amazing feature'`
+7. Push to the branch: `git push origin feature/amazing-feature`
+8. Open a Pull Request
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## Support
+
+- 📖 [Documentation](https://docs.project.com)
+- 💬 [Discord Community](https://discord.gg/project)
+- 🐛 [Issue Tracker](https://github.com/username/project/issues)
+- 📧 [Email Support](mailto:support@project.com)
+
+## Acknowledgments
+
+- Thanks to [Contributor Name](https://github.com/contributor) for feature X
+- Inspired by [Similar Project](https://github.com/similar/project)
+- Built with [Technology Stack](https://technology.com)
+```
+
+## Code Examples
+
+### Service Class Template
+
+Well-documented service class with comprehensive error handling:
+
+```javascript
+/**
+ * User Management Service
+ * 
+ * Handles all user-related operations including creation, authentication,
+ * profile management, and account lifecycle.
+ * 
+ * Dependencies:
+ * - Database: User data persistence
+ * - EmailService: Account verification and notifications
+ * - CryptoService: Password hashing and token generation
+ * 
+ * @class UserService
+ * @version 2.1.0
+ */
+class UserService {
+  /**
+   * Creates a new UserService instance
+   * @param {Object} dependencies - Service dependencies
+   * @param {Database} dependencies.database - Database connection
+   * @param {EmailService} dependencies.emailService - Email service
+   * @param {CryptoService} dependencies.cryptoService - Crypto utilities
+   * @param {Logger} dependencies.logger - Logger instance
+   */
+  constructor({ database, emailService, cryptoService, logger }) {
+    this.database = database;
+    this.emailService = emailService;
+    this.cryptoService = cryptoService;
+    this.logger = logger;
+  }
+
+  /**
+   * Creates a new user account with validation and email verification
+   * 
+   * @async
+   * @param {Object} userData - User registration data
+   * @param {string} userData.email - User's email address
+   * @param {string} userData.password - Plain text password (min 8 chars)
+   * @param {string} userData.name - User's full name
+   * @param {string} [userData.role='user'] - User role
+   * @returns {Promise<Object>} Creation result
+   * @returns {boolean} returns.success - Whether creation succeeded
+   * @returns {Object} returns.user - Created user object (if successful)
+   * @returns {string} returns.token - Authentication token (if successful)
+   * @returns {Object} returns.error - Error details (if failed)
+   * 
+   * @throws {ValidationError} When input validation fails
+   * @throws {ConflictError} When email already exists
+   * @throws {DatabaseError} When database operation fails
+   * 
+   * @example
+   * const result = await userService.createUser({
+   *   email: 'user@example.com',
+   *   password: 'securepassword123',
+   *   name: 'John Doe'
+   * });
+   * 
+   * if (result.success) {
+   *   console.log('User created:', result.user.id);
+   * } else {
+   *   console.error('Creation failed:', result.error.message);
+   * }
+   */
+  async createUser(userData) {
+    const startTime = Date.now();
+    
+    try {
+      // Input validation
+      const validation = this.validateUserData(userData);
+      if (!validation.valid) {
+        throw new ValidationError('Invalid user data', validation.errors);
+      }
+
+      // Check for existing user
+      const existingUser = await this.database.users.findByEmail(userData.email);
+      if (existingUser) {
+        throw new ConflictError('Email already registered', 'email');
+      }
+
+      // Hash password
+      const hashedPassword = await this.cryptoService.hashPassword(userData.password);
+
+      // Create user record
+      const user = await this.database.users.create({
+        email: userData.email,
+        password: hashedPassword,
+        name: userData.name,
+        role: userData.role || 'user',
+        status: 'pending_verification',
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+
+      // Generate authentication token
+      const token = await this.cryptoService.generateToken({
+        userId: user.id,
+        email: user.email,
+        role: user.role
+      });
+
+      // Send verification email (async, non-blocking)
+      this.emailService.sendVerificationEmail(user)
+        .catch(error => {
+          this.logger.error('Failed to send verification email', {
+            userId: user.id,
+            email: user.email,
+            error: error.message
+          });
+        });
+
+      // Log successful creation
+      this.logger.info('User created successfully', {
+        userId: user.id,
+        email: user.email,
+        duration: Date.now() - startTime
+      });
+
+      return {
+        success: true,
+        user: this.sanitizeUser(user),
+        token
+      };
+
+    } catch (error) {
+      // Log error with context
+      this.logger.error('User creation failed', {
+        email: userData.email,
+        error: error.message,
+        stack: error.stack,
+        duration: Date.now() - startTime
+      });
+
+      // Return appropriate error response
+      if (error instanceof ValidationError) {
+        return {
+          success: false,
+          error: {
+            type: 'validation',
+            message: error.message,
+            details: error.details
+          }
+        };
+      }
+
+      if (error instanceof ConflictError) {
+        return {
+          success: false,
+          error: {
+            type: 'conflict',
+            message: error.message,
+            field: error.field
+          }
+        };
+      }
+
+      // Handle unexpected errors
+      return {
+        success: false,
+        error: {
+          type: 'internal',
+          message: 'An unexpected error occurred',
+          code: 'USER_CREATION_FAILED'
+        }
+      };
+    }
+  }
+
+  /**
+   * Validates user registration data
+   * @private
+   * @param {Object} userData - User data to validate
+   * @returns {Object} Validation result
+   */
+  validateUserData(userData) {
+    const errors = [];
+
+    // Email validation
+    if (!userData.email) {
+      errors.push({ field: 'email', message: 'Email is required' });
+    } else if (!this.isValidEmail(userData.email)) {
+      errors.push({ field: 'email', message: 'Invalid email format' });
+    }
+
+    // Password validation
+    if (!userData.password) {
+      errors.push({ field: 'password', message: 'Password is required' });
+    } else if (userData.password.length < 8) {
+      errors.push({ field: 'password', message: 'Password must be at least 8 characters' });
+    }
+
+    // Name validation
+    if (!userData.name || userData.name.trim().length === 0) {
+      errors.push({ field: 'name', message: 'Name is required' });
+    }
+
+    return {
+      valid: errors.length === 0,
+      errors
+    };
+  }
+
+  /**
+   * Removes sensitive data from user object
+   * @private
+   * @param {Object} user - User object from database
+   * @returns {Object} Sanitized user object
+   */
+  sanitizeUser(user) {
+    const { password, ...sanitizedUser } = user;
+    return sanitizedUser;
+  }
+
+  /**
+   * Validates email format using regex
+   * @private
+   * @param {string} email - Email to validate
+   * @returns {boolean} Whether email is valid
+   */
+  isValidEmail(email) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  }
+}
+
+// Custom error classes
+class ValidationError extends Error {
+  constructor(message, details) {
+    super(message);
+    this.name = 'ValidationError';
+    this.details = details;
+  }
+}
+
+class ConflictError extends Error {
+  constructor(message, field) {
+    super(message);
+    this.name = 'ConflictError';
+    this.field = field;
+  }
+}
+
+export { UserService, ValidationError, ConflictError };
+```
+
+### Configuration Template
+
+Comprehensive configuration management:
+
+```javascript
+/**
+ * Application Configuration
+ * 
+ * Centralizes all application configuration with validation,
+ * environment-specific overrides, and clear documentation.
+ * 
+ * Configuration is loaded from:
+ * 1. Default values (defined below)
+ * 2. Environment variables
+ * 3. Configuration files (config/local.json, config/production.json)
+ * 4. Command line arguments (highest priority)
+ * 
+ * @module config
+ */
+
+import Joi from 'joi';
+import fs from 'fs';
+import path from 'path';
+
+/**
+ * Configuration schema for validation
+ */
+const configSchema = Joi.object({
+  // Server configuration
+  server: Joi.object({
+    port: Joi.number().port().default(3000),
+    host: Joi.string().hostname().default('localhost'),
+    cors: Joi.object({
+      origin: Joi.alternatives().try(
+        Joi.string(),
+        Joi.array().items(Joi.string()),
+        Joi.boolean()
+      ).default('*'),
+      credentials: Joi.boolean().default(true)
+    }).default()
+  }).default(),
+
+  // Database configuration
+  database: Joi.object({
+    url: Joi.string().uri().required(),
+    pool: Joi.object({
+      min: Joi.number().min(0).default(2),
+      max: Joi.number().min(1).default(10),
+      acquireTimeoutMillis: Joi.number().min(1000).default(30000),
+      idleTimeoutMillis: Joi.number().min(1000).default(600000)
+    }).default(),
+    ssl: Joi.boolean().default(false),
+    migrations: Joi.object({
+      directory: Joi.string().default('./migrations'),
+      tableName: Joi.string().default('knex_migrations')
+    }).default()
+  }).required(),
+
+  // Redis configuration
+  redis: Joi.object({
+    url: Joi.string().uri().required(),
+    keyPrefix: Joi.string().default('app:'),
+    retryDelayOnFailover: Joi.number().default(100),
+    maxRetriesPerRequest: Joi.number().default(3)
+  }).required(),
+
+  // Authentication configuration
+  auth: Joi.object({
+    jwtSecret: Joi.string().min(32).required(),
+    tokenExpiry: Joi.string().default('24h'),
+    refreshTokenExpiry: Joi.string().default('7d'),
+    maxLoginAttempts: Joi.number().min(1).default(5),
+    lockoutDuration: Joi.number().min(60000).default(900000), // 15 minutes
+    passwordMinLength: Joi.number().min(6).default(8),
+    requireEmailVerification: Joi.boolean().default(true)
+  }).required(),
+
+  // Email configuration
+  email: Joi.object({
+    provider: Joi.string().valid('smtp', 'sendgrid', 'ses').required(),
+    from: Joi.string().email().required(),
+    replyTo: Joi.string().email().optional(),
+    smtp: Joi.when('provider', {
+      is: 'smtp',
+      then: Joi.object({
+        host: Joi.string().required(),
+        port: Joi.number().port().required(),
+        secure: Joi.boolean().default(false),
+        auth: Joi.object({
+          user: Joi.string().required(),
+          pass: Joi.string().required()
+        }).required()
+      }).required(),
+      otherwise: Joi.optional()
+    }),
+    sendgrid: Joi.when('provider', {
+      is: 'sendgrid',
+      then: Joi.object({
+        apiKey: Joi.string().required()
+      }).required(),
+      otherwise: Joi.optional()
+    }),
+    templates: Joi.object({
+      welcome: Joi.string().default('welcome'),
+      passwordReset: Joi.string().default('password-reset'),
+      emailVerification: Joi.string().default('email-verification')
+    }).default()
+  }).required(),
+
+  // Logging configuration
+  logging: Joi.object({
+    level: Joi.string().valid('error', 'warn', 'info', 'debug').default('info'),
+    format: Joi.string().valid('json', 'simple').default('json'),
+    file: Joi.object({
+      enabled: Joi.boolean().default(false),
+      filename: Joi.string().default('app.log'),
+      maxSize: Joi.string().default('10m'),
+      maxFiles: Joi.number().default(5)
+    }).default(),
+    console: Joi.object({
+      enabled: Joi.boolean().default(true),
+      colorize: Joi.boolean().default(true)
+    }).default()
+  }).default(),
+
+  // Feature flags
+  features: Joi.object({
+    enableMetrics: Joi.boolean().default(false),
+    enableRateLimiting: Joi.boolean().default(true),
+    enableCaching: Joi.boolean().default(true),
+    enableDebugMode: Joi.boolean().default(false),
+    maintenanceMode: Joi.boolean().default(false)
+  }).default(),
+
+  // External services
+  services: Joi.object({
+    analytics: Joi.object({
+      enabled: Joi.boolean().default(false),
+      provider: Joi.string().valid('google', 'mixpanel').optional(),
+      apiKey: Joi.string().when('enabled', {
+        is: true,
+        then: Joi.required(),
+        otherwise: Joi.optional()
+      })
+    }).default(),
+    monitoring: Joi.object({
+      enabled: Joi.boolean().default(false),
+      provider: Joi.string().valid('datadog', 'newrelic').optional(),
+      apiKey: Joi.string().when('enabled', {
+        is: true,
+        then: Joi.required(),
+        otherwise: Joi.optional()
+      })
+    }).default()
+  }).default()
+});
+
+/**
+ * Loads configuration from environment variables
+ */
+function loadFromEnvironment() {
+  return {
+    server: {
+      port: process.env.PORT,
+      host: process.env.HOST,
+      cors: {
+        origin: process.env.CORS_ORIGIN,
+        credentials: process.env.CORS_CREDENTIALS === 'true'
+      }
+    },
+    database: {
+      url: process.env.DATABASE_URL,
+      pool: {
+        min: parseInt(process.env.DB_POOL_MIN) || undefined,
+        max: parseInt(process.env.DB_POOL_MAX) || undefined
+      },
+      ssl: process.env.DB_SSL === 'true'
+    },
+    redis: {
+      url: process.env.REDIS_URL,
+      keyPrefix: process.env.REDIS_KEY_PREFIX
+    },
+    auth: {
+      jwtSecret: process.env.JWT_SECRET,
+      tokenExpiry: process.env.JWT_EXPIRY,
+      refreshTokenExpiry: process.env.REFRESH_TOKEN_EXPIRY,
+      maxLoginAttempts: parseInt(process.env.MAX_LOGIN_ATTEMPTS) || undefined,
+      lockoutDuration: parseInt(process.env.LOCKOUT_DURATION) || undefined,
+      requireEmailVerification: process.env.REQUIRE_EMAIL_VERIFICATION !== 'false'
+    },
+    email: {
+      provider: process.env.EMAIL_PROVIDER,
+      from: process.env.EMAIL_FROM,
+      replyTo: process.env.EMAIL_REPLY_TO,
+      smtp: {
+        host: process.env.SMTP_HOST,
+        port: parseInt(process.env.SMTP_PORT) || undefined,
+        secure: process.env.SMTP_SECURE === 'true',
+        auth: {
+          user: process.env.SMTP_USER,
+          pass: process.env.SMTP_PASS
+        }
+      },
+      sendgrid: {
+        apiKey: process.env.SENDGRID_API_KEY
+      }
+    },
+    logging: {
+      level: process.env.LOG_LEVEL,
+      format: process.env.LOG_FORMAT,
+      file: {
+        enabled: process.env.LOG_FILE_ENABLED === 'true',
+        filename: process.env.LOG_FILE_NAME
+      }
+    },
+    features: {
+      enableMetrics: process.env.ENABLE_METRICS === 'true',
+      enableRateLimiting: process.env.ENABLE_RATE_LIMITING !== 'false',
+      enableCaching: process.env.ENABLE_CACHING !== 'false',
+      enableDebugMode: process.env.DEBUG_MODE === 'true',
+      maintenanceMode: process.env.MAINTENANCE_MODE === 'true'
+    }
+  };
+}
+
+/**
+ * Loads configuration from file
+ */
+function loadFromFile(filename) {
+  const filePath = path.join(process.cwd(), 'config', filename);
+  
+  if (fs.existsSync(filePath)) {
+    try {
+      const fileContent = fs.readFileSync(filePath, 'utf8');
+      return JSON.parse(fileContent);
+    } catch (error) {
+      console.warn(`Failed to load config file ${filename}:`, error.message);
+      return {};
+    }
+  }
+  
+  return {};
+}
+
+/**
+ * Merges configuration objects with deep merge
+ */
+function mergeConfig(...configs) {
+  return configs.reduce((merged, config) => {
+    return deepMerge(merged, config);
+  }, {});
+}
+
+/**
+ * Deep merge utility function
+ */
+function deepMerge(target, source) {
+  const result = { ...target };
+  
+  for (const key in source) {
+    if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
+      result[key] = deepMerge(result[key] || {}, source[key]);
+    } else if (source[key] !== undefined) {
+      result[key] = source[key];
+    }
+  }
+  
+  return result;
+}
+
+/**
+ * Loads and validates complete configuration
+ */
+function loadConfig() {
+  const environment = process.env.NODE_ENV || 'development';
+  
+  // Load configuration from multiple sources
+  const defaultConfig = {};
+  const environmentConfig = loadFromEnvironment();
+  const fileConfig = loadFromFile(`${environment}.json`);
+  const localConfig = loadFromFile('local.json');
+  
+  // Merge configurations (later sources override earlier ones)
+  const rawConfig = mergeConfig(
+    defaultConfig,
+    environmentConfig,
+    fileConfig,
+    localConfig
+  );
+  
+  // Validate configuration
+  const { error, value: config } = configSchema.validate(rawConfig, {
+    allowUnknown: false,
+    stripUnknown: true
+  });
+  
+  if (error) {
+    console.error('Configuration validation failed:');
+    error.details.forEach(detail => {
+      console.error(`  - ${detail.path.join('.')}: ${detail.message}`);
+    });
+    process.exit(1);
+  }
+  
+  // Log configuration summary (without sensitive data)
+  console.log('Configuration loaded:', {
+    environment,
+    server: { port: config.server.port, host: config.server.host },
+    database: { host: new URL(config.database.url).hostname },
+    redis: { host: new URL(config.redis.url).hostname },
+    features: config.features
+  });
+  
+  return config;
+}
+
+// Export the loaded configuration
+export default loadConfig();
+```
+
+## Project Structure Examples
+
+### Microservices Architecture
+
+```
+enterprise-platform/
+├── README.md                           # Platform overview
+├── ARCHITECTURE.md                     # System architecture
+├── docker-compose.yml                  # Local development setup
+├── kubernetes/                         # K8s deployment manifests
+│   ├── namespace.yaml
+│   ├── ingress.yaml
+│   └── services/
+├── services/                           # Individual microservices
+│   ├── api-gateway/
+│   │   ├── README.md                  # Service-specific docs
+│   │   ├── Dockerfile
+│   │   ├── src/
+│   │   ├── tests/
+│   │   └── docs/
+│   ├── user-service/
+│   │   ├── README.md
+│   │   ├── src/
+│   │   │   ├── controllers/           # HTTP handlers
+│   │   │   ├── services/              # Business logic
+│   │   │   ├── models/                # Data models
+│   │   │   ├── middleware/            # Custom middleware
+│   │   │   └── utils/                 # Utility functions
+│   │   ├── tests/
+│   │   │   ├── unit/
+│   │   │   ├── integration/
+│   │   │   └── fixtures/
+│   │   └── docs/
+│   │       ├── api.md                 # API documentation
+│   │       ├── deployment.md          # Deployment guide
+│   │       └── troubleshooting.md     # Common issues
+│   ├── content-service/
+│   ├── notification-service/
+│   └── analytics-service/
+├── shared/                             # Shared libraries
+│   ├── types/                         # TypeScript definitions
+│   ├── utils/                         # Common utilities
+│   ├── middleware/                    # Shared middleware
+│   └── config/                        # Configuration schemas
+├── infrastructure/                     # Infrastructure as code
+│   ├── terraform/                     # Infrastructure definitions
+│   ├── ansible/                       # Configuration management
+│   └── monitoring/                    # Monitoring setup
+├── docs/                              # Platform documentation
+│   ├── getting-started/
+│   ├── architecture/
+│   ├── api/
+│   ├── deployment/
+│   └── operations/
+└── tools/                             # Development tools
+    ├── scripts/                       # Build/deployment scripts
+    ├── generators/                    # Code generators
+    └── linters/                       # Custom linting rules
+```
+
+### Frontend Application Structure
+
+```
+react-app/
+├── README.md                          # Project overview
+├── package.json                       # Dependencies and scripts
+├── public/                            # Static assets
+├── src/
+│   ├── components/                    # Reusable UI components
+│   │   ├── common/                    # Generic components
+│   │   │   ├── Button/
+│   │   │   │   ├── Button.tsx
+│   │   │   │   ├── Button.test.tsx
+│   │   │   │   ├── Button.stories.tsx
+│   │   │   │   └── index.ts
+│   │   │   └── Modal/
+│   │   └── domain/                    # Domain-specific components
+│   │       ├── UserProfile/
+│   │       └── ProductCard/
+│   ├── pages/                         # Page components
+│   │   ├── HomePage/
+│   │   ├── UserDashboard/
+│   │   └── ProductCatalog/
+│   ├── hooks/                         # Custom React hooks
+│   │   ├── useAuth.ts
+│   │   ├── useApi.ts
+│   │   └── useLocalStorage.ts
+│   ├── services/                      # API and external services
+│   │   ├── api/
+│   │   │   ├── client.ts             # API client configuration
+│   │   │   ├── users.ts              # User-related API calls
+│   │   │   └── products.ts           # Product-related API calls
+│   │   └── analytics/
+│   ├── store/                         # State management
+│   │   ├── slices/                   # Redux slices
+│   │   ├── middleware/               # Custom middleware
+│   │   └── index.ts                  # Store configuration
+│   ├── utils/                         # Utility functions
+│   │   ├── formatters.ts             # Data formatting
+│   │   ├── validators.ts             # Input validation
+│   │   └── constants.ts              # Application constants
+│   ├── types/                         # TypeScript type definitions
+│   │   ├── api.ts                    # API response types
+│   │   ├── user.ts                   # User-related types
+│   │   └── common.ts                 # Common types
+│   └── styles/                        # Styling
+│       ├── globals.css               # Global styles
+│       ├── variables.css             # CSS variables
+│       └── components/               # Component-specific styles
+├── tests/                             # Test utilities and setup
+│   ├── setup.ts                      # Test configuration
+│   ├── mocks/                        # Mock data and functions
+│   └── utils/                        # Test utilities
+├── docs/                              # Documentation
+│   ├── components.md                 # Component documentation
+│   ├── state-management.md           # State management guide
+│   └── deployment.md                 # Deployment instructions
+└── storybook/                         # Storybook configuration
+    ├── main.js
+    └── preview.js
+```
+
+## Next Steps
+
+Now that you have comprehensive templates and examples:
+
+1. **Choose the appropriate templates** for your project type
+2. **Customize the examples** to match your specific needs
+3. **Implement the patterns** consistently across your codebase
+4. **Use the tools and automation** from the [Tools section](/tools) to maintain quality
+5. **Apply the best practices** from the [Best Practices section](/best-practices)
+
+Remember: The key to LLM-friendly content is consistency, clarity, and comprehensive documentation. These templates provide a solid foundation that you can build upon.

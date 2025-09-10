@@ -1,0 +1,327 @@
+# Advanced Topics
+
+This section covers advanced strategies for optimizing content and codebases for LLM consumption, including context optimization, token efficiency, and scaling considerations.
+
+## Context Optimization
+
+### Context Window Management
+
+Understanding and optimizing for LLM context windows:
+
+```javascript
+/**
+ * Context-aware documentation chunking
+ * 
+ * Splits large documentation into optimal chunks for LLM processing
+ * while maintaining semantic coherence.
+ */
+class DocumentationChunker {
+  constructor(maxTokens = 4000, overlapTokens = 200) {
+    this.maxTokens = maxTokens;
+    this.overlapTokens = overlapTokens;
+  }
+
+  /**
+   * Chunks documentation while preserving semantic boundaries
+   * @param {string} content - Full documentation content
+   * @returns {Array<Object>} Array of chunks with metadata
+   */
+  chunkDocument(content) {
+    const sections = this.splitBySections(content);
+    const chunks = [];
+    let currentChunk = '';
+    let currentTokens = 0;
+
+    for (const section of sections) {
+      const sectionTokens = this.estimateTokens(section.content);
+      
+      // If section is too large, split it further
+      if (sectionTokens > this.maxTokens) {
+        if (currentChunk) {
+          chunks.push(this.createChunk(currentChunk, chunks.length));
+          currentChunk = '';
+          currentTokens = 0;
+        }
+        
+        const subChunks = this.splitLargeSection(section);
+        chunks.push(...subChunks);
+        continue;
+      }
+      
+      // If adding this section would exceed limit, finalize current chunk
+      if (currentTokens + sectionTokens > this.maxTokens && currentChunk) {
+        chunks.push(this.createChunk(currentChunk, chunks.length));
+        
+        // Start new chunk with overlap from previous
+        const overlap = this.getOverlap(currentChunk);
+        currentChunk = overlap + section.content;
+        currentTokens = this.estimateTokens(currentChunk);
+      } else {
+        currentChunk += section.content;
+        currentTokens += sectionTokens;
+      }
+    }
+    
+    if (currentChunk) {
+      chunks.push(this.createChunk(currentChunk, chunks.length));
+    }
+    
+    return chunks;
+  }
+
+  createChunk(content, index) {
+    return {
+      id: `chunk_${index}`,
+      content,
+      tokenCount: this.estimateTokens(content),
+      headings: this.extractHeadings(content),
+      codeBlocks: this.extractCodeBlocks(content),
+      links: this.extractLinks(content),
+      metadata: {
+        chunkIndex: index,
+        createdAt: new Date().toISOString()
+      }
+    };
+  }
+}
+```
+
+### Semantic Coherence
+
+Maintain semantic relationships across content boundaries:
+
+```markdown
+<!-- Good: Clear context and relationships -->
+# User Authentication System
+
+## Overview
+This system handles user login, session management, and access control.
+Related systems: [User Management](/users), [Authorization](/auth), [Security](/security)
+
+## Components
+The authentication system consists of three main components:
+
+### 1. Authentication Service
+**Purpose:** Validates user credentials and generates tokens
+**Dependencies:** Database, Token Generator, Email Service
+**Related:** See [Token Management](#token-management) below
+
+### 2. Session Manager  
+**Purpose:** Manages user sessions and token lifecycle
+**Dependencies:** Redis, Authentication Service
+**Related:** See [Session Configuration](/config/sessions)
+
+### 3. Access Control
+**Purpose:** Enforces permissions and role-based access
+**Dependencies:** Session Manager, User Service
+**Related:** See [Permission System](/permissions)
+
+## Token Management
+**Context:** Part of Authentication Service (see above)
+Tokens are JWT-based with 24-hour expiration...
+```
+
+## Token Efficiency
+
+### Optimized Content Structure
+
+Structure content to minimize token usage while maximizing information density:
+
+```markdown
+<!-- Efficient: High information density -->
+## API Endpoints
+
+### Users
+- `GET /users` - List users (paginated, filterable by role/status)
+- `POST /users` - Create user (requires: email, password, name)
+- `GET /users/:id` - Get user details
+- `PUT /users/:id` - Update user (partial updates supported)
+- `DELETE /users/:id` - Delete user (soft delete, admin only)
+
+### Authentication  
+- `POST /auth/login` - Login (email/password → JWT token)
+- `POST /auth/refresh` - Refresh token (refresh_token → new JWT)
+- `POST /auth/logout` - Logout (invalidates current token)
+
+<!-- Less efficient: Verbose with redundant information -->
+## API Endpoints
+
+### User Management Endpoints
+
+#### GET /users
+This endpoint allows you to retrieve a list of users from the system. 
+The response is paginated and you can filter the results by role or status.
+
+#### POST /users  
+This endpoint allows you to create a new user in the system.
+You need to provide the user's email address, password, and full name.
+
+[... continues with verbose descriptions]
+```
+
+### Compressed Documentation Formats
+
+Use structured formats that pack more information into fewer tokens:
+
+```yaml
+# API Reference (YAML format - token efficient)
+endpoints:
+  users:
+    list:
+      method: GET
+      path: /users
+      auth: required
+      params: [page, limit, role, status]
+      returns: User[]
+      errors: [400, 401, 500]
+    
+    create:
+      method: POST
+      path: /users
+      auth: admin
+      body: {email: string, password: string, name: string}
+      returns: User
+      errors: [400, 401, 403, 409, 500]
+    
+    get:
+      method: GET
+      path: /users/:id
+      auth: required
+      returns: User
+      errors: [400, 401, 404, 500]
+
+schemas:
+  User:
+    id: string
+    email: string
+    name: string
+    role: enum[admin, user, moderator]
+    status: enum[active, inactive, suspended]
+    created_at: datetime
+    last_login_at: datetime?
+```
+
+## Multi-Modal Considerations
+
+### Visual Content Integration
+
+Structure content to work with vision-enabled LLMs:
+
+```markdown
+# Database Schema Design
+
+## User Table Structure
+
+![User table diagram](./diagrams/user-table.png)
+
+**Visual Description:** The diagram shows the user table with columns:
+- id (primary key, UUID)
+- email (unique, varchar(255))
+- password_hash (varchar(255))
+- name (varchar(100))
+- role (enum: admin, user, moderator)
+- status (enum: active, inactive, suspended)
+- created_at (timestamp)
+- updated_at (timestamp)
+
+**Relationships:**
+- One-to-many with sessions table (user_id foreign key)
+- One-to-many with user_profiles table (user_id foreign key)
+- Many-to-many with roles table through user_roles junction table
+```
+
+## Scaling Strategies
+
+### Large Codebase Organization
+
+Structure large codebases for optimal LLM navigation:
+
+```
+enterprise-app/
+├── README.md                    # Project overview and quick start
+├── ARCHITECTURE.md              # High-level system design
+├── CONTRIBUTING.md              # Development guidelines
+├── docs/                        # Comprehensive documentation
+│   ├── api/                     # API documentation by service
+│   ├── guides/                  # How-to guides and tutorials
+│   ├── architecture/            # Detailed system design
+│   └── deployment/              # Deployment and operations
+├── services/                    # Microservices
+│   ├── user-service/
+│   │   ├── README.md           # Service-specific documentation
+│   │   ├── src/
+│   │   │   ├── controllers/    # HTTP request handlers
+│   │   │   ├── services/       # Business logic
+│   │   │   ├── models/         # Data models
+│   │   │   ├── utils/          # Utility functions
+│   │   │   └── config/         # Configuration
+│   │   ├── tests/              # Service tests
+│   │   └── docs/               # Service documentation
+│   ├── content-service/
+│   └── notification-service/
+├── shared/                      # Shared libraries and utilities
+│   ├── types/                  # TypeScript type definitions
+│   ├── utils/                  # Common utilities
+│   ├── config/                 # Shared configuration
+│   └── middleware/             # Shared middleware
+├── infrastructure/              # Infrastructure as code
+│   ├── docker/                 # Docker configurations
+│   ├── kubernetes/             # K8s manifests
+│   └── terraform/              # Infrastructure definitions
+└── tools/                       # Development and build tools
+    ├── scripts/                # Build and deployment scripts
+    ├── generators/             # Code generators
+    └── linters/                # Custom linting rules
+```
+
+## Performance Optimization
+
+### Lazy Loading Documentation
+
+Structure documentation for progressive loading:
+
+```javascript
+/**
+ * Documentation lazy loading system
+ * 
+ * Loads documentation sections on-demand to reduce initial
+ * context window usage while maintaining full access.
+ */
+class DocumentationLoader {
+  constructor() {
+    this.cache = new Map();
+    this.index = this.loadDocumentationIndex();
+  }
+
+  /**
+   * Loads documentation index with metadata
+   * @returns {Object} Documentation index with section metadata
+   */
+  loadDocumentationIndex() {
+    return {
+      sections: {
+        'getting-started': {
+          title: 'Getting Started',
+          description: 'Quick start guide and basic setup',
+          estimatedTokens: 800,
+          dependencies: [],
+          subsections: ['installation', 'configuration', 'first-steps']
+        },
+        'api-reference': {
+          title: 'API Reference',
+          description: 'Complete API endpoint documentation',
+          estimatedTokens: 2400,
+          dependencies: ['authentication'],
+          subsections: ['users', 'content', 'auth', 'admin']
+        }
+      }
+    };
+  }
+}
+```
+
+## Next Steps
+
+- [Examples & Templates](/examples) - Ready-to-use implementations
+- [Best Practices](/best-practices) - Apply these advanced concepts
+- [Tools & Automation](/tools) - Automate advanced optimizations
